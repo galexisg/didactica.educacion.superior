@@ -1,0 +1,1300 @@
+<!doctype html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portafolio de Evidencias</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg:       #F7F3EC;
+      --surface:  #FFFDF8;
+      --text:     #1A1714;
+      --muted:    #6B6459;
+      --accent:   #C08B2A;
+      --accent2:  #E8C97A;
+      --dark:     #1A1714;
+      --dark2:    #252019;
+      --border:   #E0D8CC;
+      --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── Grain overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: var(--grain);
+      background-repeat: repeat;
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.6;
+    }
+
+    /* ── Progress bar ── */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      z-index: 999;
+      transition: width 0.1s linear;
+    }
+
+    /* ── Scroll container ── */
+    .scroller {
+      height: 100vh;
+      overflow-y: scroll;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* ── Typography ── */
+    .f-display { font-family: 'Playfair Display', Georgia, serif; }
+    .f-mono    { font-family: 'DM Mono', monospace; }
+
+    /* ── Fade-in ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s cubic-bezier(.22,1,.36,1), transform 0.8s cubic-bezier(.22,1,.36,1);
+    }
+    .reveal.in { opacity: 1; transform: none; }
+    .reveal-d1 { transition-delay: 0.1s; }
+    .reveal-d2 { transition-delay: 0.2s; }
+    .reveal-d3 { transition-delay: 0.3s; }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg-num {
+      position: absolute;
+      bottom: -0.15em;
+      right: -0.05em;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(160px, 30vw, 360px);
+      font-weight: 800;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--border);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+      opacity: 0.6;
+    }
+    .hero-line {
+      width: 40px;
+      height: 2px;
+      background: var(--accent);
+      margin-bottom: 28px;
+    }
+    .hero-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(48px, 8vw, 96px);
+      font-weight: 800;
+      line-height: 1.02;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+    .hero-name {
+      font-size: 18px;
+      font-weight: 300;
+      color: var(--muted);
+      margin-bottom: 48px;
+    }
+    .hero-scroll-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.3s, gap 0.3s;
+    }
+    .hero-scroll-cta:hover { color: var(--text); gap: 12px; }
+    .hero-scroll-cta svg { transition: transform 0.3s; }
+    .hero-scroll-cta:hover svg { transform: translateY(3px); }
+
+    /* ── Section label ── */
+    .section-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 36px;
+      line-height: 1.15;
+    }
+    .section-rule {
+      width: 32px;
+      height: 2px;
+      background: var(--accent);
+      margin-bottom: 36px;
+    }
+
+    /* ── Index ── */
+    .toc-item {
+      display: flex;
+      align-items: center;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 400;
+      gap: 20px;
+      transition: padding-left 0.3s ease;
+      cursor: pointer;
+    }
+    .toc-item:hover { padding-left: 10px; }
+    .toc-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      flex-shrink: 0;
+      min-width: 24px;
+    }
+    .toc-item:last-child { border-bottom: none; }
+
+    /* ── Dark section ── */
+    .section-dark {
+      background: var(--dark);
+      color: #F7F3EC;
+    }
+    .section-dark .section-title { color: #F7F3EC; }
+    .section-dark p { color: #A09882; }
+
+    /* ── Alt section ── */
+    .section-alt { background: #EEE9DF; }
+
+    /* ── Week layout ── */
+    .week-grid {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 0 32px;
+      align-items: start;
+    }
+    @media (max-width: 640px) {
+      .week-grid { grid-template-columns: 1fr; }
+      .week-side { display: none; }
+    }
+    .week-side {
+      text-align: right;
+      padding-top: 4px;
+    }
+    .week-big-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 64px;
+      font-weight: 800;
+      color: var(--border);
+      line-height: 1;
+    }
+
+    /* ── Content card ── */
+    .content-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 28px;
+      margin-bottom: 16px;
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .content-card:hover {
+      box-shadow: 0 8px 40px rgba(0,0,0,0.07);
+      border-color: #CEC5B5;
+    }
+    .card-icon-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-icon-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .card-icon-row:first-child { padding-top: 0; }
+    .card-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .card-text {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+    .card-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      stroke: var(--accent);
+    }
+
+    /* ── Reflection block ── */
+    .reflection {
+      position: relative;
+      background: #F2EDE3;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 28px 28px 28px 40px;
+      margin-bottom: 16px;
+    }
+    .reflection::before {
+      content: '\201C';
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      font-family: 'Playfair Display', serif;
+      font-size: 48px;
+      color: var(--accent2);
+      line-height: 1;
+      font-style: italic;
+    }
+    .reflection-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .reflection-text {
+      font-size: 14.5px;
+      line-height: 1.78;
+      color: #4A4438;
+      font-style: italic;
+    }
+
+    /* ── Resource link ── */
+    .resource-box {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .resource-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .resource-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .resource-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      border-radius: 2px;
+      transition: background 0.25s, transform 0.2s;
+    }
+    .resource-btn:hover { background: var(--dark); transform: translateY(-1px); }
+    .resource-btn svg { width: 14px; height: 14px; }
+
+    /* ── Tools ── */
+    .tool-card {
+      background: #252019;
+      border: 1px solid #333025;
+      border-radius: 4px;
+      padding: 24px;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .tool-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+    .tool-icon-wrap {
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(192,139,42,0.3);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .tool-icon-wrap svg { width: 18px; height: 18px; stroke: var(--accent); }
+    .tool-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: #F7F3EC;
+      margin-bottom: 8px;
+    }
+    .tool-desc {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #7A7262;
+    }
+
+    /* ── Side nav ── */
+    .sidenav {
+      position: fixed;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sidenav-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+      cursor: pointer;
+      transition: all 0.3s;
+      border: none;
+      padding: 0;
+    }
+    .sidenav-dot.active {
+      background: var(--accent);
+      transform: scale(1.5);
+    }
+    @media (max-width: 768px) { .sidenav { display: none; } }
+
+    /* ── Back to top ── */
+    #back-top {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 40px;
+      height: 40px;
+      background: var(--dark);
+      color: var(--bg);
+      border: none;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 50;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    #back-top.show { opacity: 1; transform: none; }
+    #back-top:hover { background: var(--accent); }
+    #back-top svg { width: 16px; height: 16px; stroke: currentColor; }
+
+    /* ── Max width helper ── */
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+    .wrap-wide { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── Section padding ── */
+    .sec { padding: 100px 0; }
+    @media (max-width: 640px) { .sec { padding: 64px 0; } }
+
+    /* ── Divider ── */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Float animation ── */
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+    .float { animation: float 5s ease-in-out infinite; }
+
+    /* ── Intro ── */
+    .intro-text {
+      font-size: 19px;
+      line-height: 1.75;
+      color: var(--muted);
+      font-weight: 300;
+    }
+
+    /* ── Strong tags inside card-text ── */
+    .card-text strong { color: var(--text); font-weight: 500; }
+
+    /* ul inside cards */
+    .card-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .card-list li {
+      font-size: 15px;
+      color: var(--muted);
+      padding-left: 16px;
+      position: relative;
+      line-height: 1.55;
+    }
+    .card-list li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-size: 12px;
+    }
+
+    /* footer */
+    footer {
+      background: #0F0D0A;
+      padding: 48px 24px;
+      text-align: center;
+    }
+    footer p { font-family: 'DM Mono', monospace; font-size: 11px; color: #3A3628; letter-spacing: 0.1em; }
+    footer p + p { margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<!-- Progress bar -->
+<div id="progress-bar"></div>
+
+<!-- Side nav -->
+<nav class="sidenav" id="sidenav"></nav>
+
+<!-- Back to top -->
+<button id="back-top" onclick="scroll2('portada')">
+  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+</button>
+
+<div class="scroller" id="scroller">
+
+  <!-- ═══════════════════════════ PORTADA ═══════════════════════════ -->
+  <section id="portada" class="hero">
+    <div class="hero-bg-num">PE</div>
+    <div style="position:relative;z-index:1;text-align:center;max-width:600px;margin:0 auto;padding:0 24px;">
+
+      <!-- Logo -->
+      <div class="float" style="margin-bottom:32px;">
+        <img
+          src="https://drive.google.com/thumbnail?id=1dMEx71-N7kz4dDxgLIUgYlffiOo0nTzw&amp;sz=w1000"
+          alt="Logo Universidad Dr. Andrés Bello"
+          style="width:72px;height:72px;object-fit:contain;margin:0 auto;display:block;"
+          onerror="this.style.display='none';"
+        >
+      </div>
+
+      <!-- Universidad -->
+      <p style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;">Universidad Dr. Andrés Bello</p>
+      <p style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);margin-bottom:28px;">Regional Sonsonate</p>
+
+      <!-- Separador -->
+      <div style="width:32px;height:1px;background:var(--border);margin:0 auto 28px;"></div>
+
+      <!-- Tipo de documento -->
+      <p style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;">Portafolio de Evidencias</p>
+
+      <!-- Título -->
+      <h1 class="f-display" style="font-size:clamp(36px,6vw,64px);font-weight:800;line-height:1.05;color:var(--text);margin-bottom:8px;">Didáctica de la Educación</h1>
+      <h1 class="f-display" style="font-size:clamp(36px,6vw,64px);font-weight:800;line-height:1.05;color:var(--text);margin-bottom:36px;font-style:italic;">Superior en Entornos Virtuales</h1>
+
+      <!-- Línea dorada -->
+      <div style="width:48px;height:2px;background:var(--accent);margin:0 auto 36px;"></div>
+
+      <!-- Metadatos -->
+      <div style="display:grid;grid-template-columns:1fr 1px 1fr;gap:0 24px;margin-bottom:36px;text-align:left;">
+        <div>
+          <p style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Autor</p>
+          <p style="font-size:15px;font-weight:500;color:var(--text);line-height:1.4;">Gerber Alexis Gómez Hidalgo</p>
+        </div>
+        <div style="background:var(--border);"></div>
+        <div>
+          <p style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Docente</p>
+          <p style="font-size:15px;font-weight:500;color:var(--text);line-height:1.4;">Mtra. María Eugenia del Valle de González</p>
+        </div>
+      </div>
+
+      <!-- Fecha y lugar -->
+      <div style="display:flex;align-items:center;justify-content:center;gap:24px;margin-bottom:48px;">
+        <div style="text-align:center;">
+          <p style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;">Fecha</p>
+          <p style="font-size:13px;color:var(--text);">23 de marzo de 2026</p>
+        </div>
+        <div style="width:1px;height:32px;background:var(--border);"></div>
+        <div style="text-align:center;">
+          <p style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;">Lugar</p>
+          <p style="font-size:13px;color:var(--text);">Sonsonate</p>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <a class="hero-scroll-cta" onclick="scroll2('indice')">
+        Explorar contenido
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ ÍNDICE ═══════════════════════════ -->
+  <section id="indice" class="sec">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="section-tag">Navegación</p>
+        <h2 class="f-display section-title">Índice</h2>
+        <div class="section-rule"></div>
+      </div>
+      <nav class="reveal reveal-d1">
+        <a class="toc-item" onclick="scroll2('introduccion')"><span class="toc-num">01</span> Introducción</a>
+        <a class="toc-item" onclick="scroll2('objetivo')"><span class="toc-num">02</span> Objetivo</a>
+        <a class="toc-item" onclick="scroll2('semana-1')"><span class="toc-num">03</span> Semana 1 — Desafíos Tecnológicos</a>
+        <a class="toc-item" onclick="scroll2('semana-2')"><span class="toc-num">04</span> Semana 2 — Medios y Recursos Didácticos</a>
+        <a class="toc-item" onclick="scroll2('semana-3')"><span class="toc-num">05</span> Semana 3 — Mapas Cognitivos</a>
+        <a class="toc-item" onclick="scroll2('semana-4')"><span class="toc-num">06</span> Semana 4 — Selección de Material Didáctico</a>
+        <a class="toc-item" onclick="scroll2('semana-5')"><span class="toc-num">07</span> Semana 5 — Teleformación</a>
+        <a class="toc-item" onclick="scroll2('semana-6')"><span class="toc-num">08</span> Semana 6 — Material Didáctico Virtual</a>
+        <a class="toc-item" onclick="scroll2('semana-7')"><span class="toc-num">09</span> Semana 7 — Diseño Instruccional</a>
+        <a class="toc-item" onclick="scroll2('semana-8')"><span class="toc-num">10</span> Semana 8 — Trabajo Autónomo y Cooperativo</a>
+        <a class="toc-item" onclick="scroll2('semana-9')"><span class="toc-num">11</span> Semana 9 — Comunidades Virtuales</a>
+        <a class="toc-item" onclick="scroll2('herramientas')"><span class="toc-num">12</span> Herramientas de Clase</a>
+      </nav>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════════════ INTRODUCCIÓN ═══════════════════════════ -->
+  <section id="introduccion" class="sec">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="section-tag">Sección 01</p>
+        <h2 class="f-display section-title">Introducción</h2>
+        <div class="section-rule"></div>
+        <p class="intro-text" id="intro-content">Este portafolio recopila las evidencias de aprendizaje desarrolladas a lo largo de nueve semanas en la asignatura de Didáctica de la Educación Superior en Entornos Virtuales. A través de diversas actividades prácticas, se exploraron herramientas digitales, estrategias didácticas y metodologías innovadoras para la enseñanza en entornos virtuales. Cada semana representa un avance significativo en la comprensión y aplicación de la tecnología al servicio de la educación.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ OBJETIVO ═══════════════════════════ -->
+  <section id="objetivo" class="sec section-dark">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="section-tag">Sección 02</p>
+        <h2 class="f-display section-title">Objetivo</h2>
+        <div class="section-rule"></div>
+        <p class="intro-text" id="objective-content" style="color:#8E8272;">Documentar el proceso de aprendizaje construido a lo largo de nueve semanas en la asignatura de Didáctica de la Educación Superior en Entornos Virtuales, evidenciando el desarrollo de competencias didácticas para el diseño, selección e implementación de estrategias, recursos y metodologías innovadoras que fortalezcan la práctica docente universitaria en entornos virtuales de aprendizaje.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ SEMANA 1 ═══════════════════════════ -->
+  <section id="semana-1" class="sec">
+    <div class="wrap">
+      <div class="reveal week-grid">
+        <div class="week-side">
+          <span class="f-display week-big-num">1</span>
+        </div>
+        <div>
+          <p class="section-tag">Semana 01</p>
+          <h2 class="f-display section-title" style="font-size:clamp(22px,3vw,32px);">La Docencia Universitaria:<br>Desafíos Tecnológicos</h2>
+          <div class="section-rule"></div>
+
+          <div class="content-card">
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <div>
+                <p class="card-label">Temas</p>
+                <p class="card-text">La docencia universitaria: desafíos tecnológicos</p>
+              </div>
+            </div>
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <div>
+                <p class="card-label">Actividad</p>
+                <p class="card-text">Creación de test gamificado para evaluación diagnóstica y Diagrama Ishikawa</p>
+              </div>
+            </div>
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div>
+                <p class="card-label">Resumen del Tema</p>
+                <p class="card-text">La docencia universitaria hoy enfrenta grandes retos por la influencia de la tecnología. La enseñanza ya no se limita a transmitir conocimientos, sino que también debe facilitar el aprendizaje, evaluar y orientar al estudiante. Sin embargo, la brecha digital —falta de acceso a internet, dispositivos y competencias digitales— sigue siendo un obstáculo. La pandemia aceleró la virtualización y evidenció la necesidad de capacitación docente, flexibilidad en la entrega de contenidos, evaluación continua y colaboración entre pares.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="reflection reveal reveal-d2">
+            <p class="reflection-label">Reflexión Metacognitiva</p>
+            <p class="reflection-text">La docencia universitaria requiere integrar tecnología de manera estratégica. Reconozco que los desafíos no son solo técnicos (acceso a internet, dispositivos), sino también pedagógicos: diversidad estudiantil, competencias digitales variables y necesidad de formación docente continua. La pandemia aceleró esta transformación, enseñándonos que la flexibilidad, la evaluación continua y la colaboración entre pares son fundamentales.</p>
+          </div>
+
+          <div class="resource-box reveal reveal-d3">
+            <div>
+              <p class="resource-label">Documentos y Recursos</p>
+              <p style="font-size:13px;color:var(--muted);">Semana 1</p>
+            </div>
+            <div class="resource-links">
+              <a class="resource-btn" href="https://drive.google.com/file/d/12InZ7OEO_M-BJkFFDk3rx7b3z4_4iLLh/view?usp=sharing" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Ver Documento
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ SEMANA 2 ═══════════════════════════ -->
+  <section id="semana-2" class="sec section-alt">
+    <div class="wrap">
+      <div class="reveal week-grid">
+        <div class="week-side">
+          <span class="f-display week-big-num">2</span>
+        </div>
+        <div>
+          <p class="section-tag">Semana 02</p>
+          <h2 class="f-display section-title" style="font-size:clamp(22px,3vw,32px);">Medios y Recursos Didácticos</h2>
+          <div class="section-rule"></div>
+
+          <div class="content-card">
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <div>
+                <p class="card-label">Temas</p>
+                <p class="card-text">Medios y recursos didácticos: conceptos, características y clasificación</p>
+              </div>
+            </div>
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <div>
+                <p class="card-label">Actividad</p>
+                <p class="card-text">Mapa conceptual</p>
+              </div>
+            </div>
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div>
+                <p class="card-label">Resumen del Tema</p>
+                <p class="card-text">Los medios y recursos didácticos son herramientas que facilitan el proceso de enseñanza-aprendizaje. Se distinguen entre <strong>medios</strong> (entornos y soportes como libros, pizarras, plataformas digitales) y <strong>recursos</strong> (elementos concretos como materiales impresos, audiovisuales, simulaciones). Sus principales características son: facilitar la comprensión, ser multisensoriales, ofrecer diversos formatos y permitir retroalimentación. La clave está en seleccionar los medios adecuados según los objetivos y las necesidades de los estudiantes.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="reflection reveal reveal-d2">
+            <p class="reflection-label">Reflexión Metacognitiva</p>
+            <p class="reflection-text">Comprendí que los medios y recursos didácticos no son simplemente herramientas tecnológicas, sino elementos estratégicos que deben alinearse con los objetivos de aprendizaje. La distinción entre medios y recursos me permitió reconocer que la efectividad no depende de la tecnología en sí, sino de cómo se selecciona e integra en el proceso educativo. Reflexioné sobre la importancia de la multisensorialidad y la diversidad de formatos para atender distintos estilos de aprendizaje.</p>
+          </div>
+
+          <div class="resource-box reveal reveal-d3">
+            <div>
+              <p class="resource-label">Documentos y Recursos</p>
+              <p style="font-size:13px;color:var(--muted);">Semana 2</p>
+            </div>
+            <div class="resource-links">
+              <a class="resource-btn" href="https://drive.google.com/file/d/17qPWqBc2pUOBhYlh77YKxRhiixXOrlkm/view" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Ver Documento
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ SEMANA 3 ═══════════════════════════ -->
+  <section id="semana-3" class="sec">
+    <div class="wrap">
+      <div class="reveal week-grid">
+        <div class="week-side">
+          <span class="f-display week-big-num">3</span>
+        </div>
+        <div>
+          <p class="section-tag">Semana 03</p>
+          <h2 class="f-display section-title" style="font-size:clamp(22px,3vw,32px);">Diseño de Mapas Cognitivos</h2>
+          <div class="section-rule"></div>
+
+          <div class="content-card">
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <div>
+                <p class="card-label">Temas</p>
+                <p class="card-text">Diseño de mapas cognitivos (Parte I y II)</p>
+              </div>
+            </div>
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <div>
+                <p class="card-label">Actividad</p>
+                <p class="card-text">Evaluación formativa gamificada con Wayground sobre diseños de mapas cognitivos</p>
+              </div>
+            </div>
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div>
+                <p class="card-label">Resumen del Tema</p>
+                <p class="card-text">Los mapas cognitivos son herramientas visuales que permiten organizar ideas, relacionar conceptos y estimular la creatividad. Existen distintos tipos: el <strong>mapa tipo sol</strong>, que parte de una idea central; el <strong>mapa de nubes</strong>, que agrupa subtemas alrededor de un concepto; y el <strong>mapa de ciclos</strong>, que representa procesos cronológicos. En educación superior, facilitan la retención, la participación activa y la reflexión metacognitiva.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="reflection reveal reveal-d2">
+            <p class="reflection-label">Reflexión Metacognitiva</p>
+            <p class="reflection-text">Descubrí que los mapas cognitivos trascienden ser simples herramientas de organización visual. Son instrumentos para hacer visible el pensamiento y potenciar la metacognición. Al trabajar con ellos, reconozco que cada estructura responde a diferentes formas de procesamiento cognitivo y que elegir la correcta depende del tipo de contenido y objetivo de aprendizaje. Estos mapas obligan al estudiante a establecer conexiones significativas entre conceptos, transformando el aprendizaje pasivo en activo.</p>
+          </div>
+
+          <div class="resource-box reveal reveal-d3">
+            <div>
+              <p class="resource-label">Documentos y Recursos</p>
+              <p style="font-size:13px;color:var(--muted);">Semana 3</p>
+            </div>
+            <div class="resource-links">
+              <a class="resource-btn" href="https://drive.google.com/file/d/1nrKlxhVVwdMyLC_oZ_BEjFi7B40ygqhX/view?usp=sharing" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Documento 1
+              </a>
+              <a class="resource-btn" href="https://drive.google.com/file/d/1ToNlPk0TRpA2wNyjfn6nMO_q0m8Z3oVa/view?usp=sharing" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Documento 2
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ SEMANA 4 ═══════════════════════════ -->
+  <section id="semana-4" class="sec section-alt">
+    <div class="wrap">
+      <div class="reveal week-grid">
+        <div class="week-side">
+          <span class="f-display week-big-num">4</span>
+        </div>
+        <div>
+          <p class="section-tag">Semana 04</p>
+          <h2 class="f-display section-title" style="font-size:clamp(22px,3vw,32px);">Selección de Material Didáctico y TIC</h2>
+          <div class="section-rule"></div>
+
+          <div class="content-card">
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <div>
+                <p class="card-label">Temas</p>
+                <ul class="card-list">
+                  <li>Criterios de selección de material didáctico en la web</li>
+                  <li>Las TIC y su aplicación en didáctica</li>
+                </ul>
+              </div>
+            </div>
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <div>
+                <p class="card-label">Actividad</p>
+                <p class="card-text">Diseño de presentación para exponer el tema "Criterios de Selección de Material Didáctico en la Web"</p>
+              </div>
+            </div>
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div>
+                <p class="card-label">Resumen del Tema</p>
+                <p class="card-text"><strong>Criterios de selección:</strong> La abundancia de información en internet exige criterios claros para elegir materiales de calidad: relevancia pedagógica, credibilidad, actualización, accesibilidad y adaptabilidad a diferentes estilos de aprendizaje.</p>
+                <p class="card-text" style="margin-top:10px;"><strong>TIC en didáctica:</strong> Las TIC transforman la educación al ofrecer plataformas LMS, simulaciones, realidad virtual, videoconferencias y juegos educativos. Integradas reflexivamente, fortalecen la motivación y el aprendizaje significativo.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="reflection reveal reveal-d2">
+            <p class="reflection-label">Reflexión Metacognitiva</p>
+            <p class="reflection-text">Comprendí que la verdadera transformación educativa no reside en la tecnología en sí, sino en la inteligencia con la que la seleccionamos e implementamos. Los criterios de selección no son simples checklist, sino un marco de reflexión que me obliga a preguntarme constantemente: ¿Sirve esto realmente a mi objetivo de enseñanza? ¿Es inclusivo? ¿Es confiable? Esta semana me confrontó con la pregunta central de la docencia digital: ¿por qué usar esta herramienta y no otra?</p>
+          </div>
+
+          <div class="resource-box reveal reveal-d3">
+            <div>
+              <p class="resource-label">Documentos y Recursos</p>
+              <p style="font-size:13px;color:var(--muted);">Semana 4</p>
+            </div>
+            <div class="resource-links">
+              <a class="resource-btn" href="https://drive.google.com/file/d/10bhqLBzWINOgPt-AVZAfd3Ks3TbIomoy/view?usp=sharing" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Ver Documento
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ SEMANA 5 ═══════════════════════════ -->
+  <section id="semana-5" class="sec">
+    <div class="wrap">
+      <div class="reveal week-grid">
+        <div class="week-side">
+          <span class="f-display week-big-num">5</span>
+        </div>
+        <div>
+          <p class="section-tag">Semana 05</p>
+          <h2 class="f-display section-title" style="font-size:clamp(22px,3vw,32px);">Teleformación y Tutorización</h2>
+          <div class="section-rule"></div>
+
+          <div class="content-card">
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <div>
+                <p class="card-label">Temas</p>
+                <ul class="card-list">
+                  <li>La teleformación: concepto, características e importancia</li>
+                  <li>La tutorización como seguimiento al proceso de aprendizaje</li>
+                </ul>
+              </div>
+            </div>
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <div>
+                <p class="card-label">Actividad</p>
+                <p class="card-text">Diseño de diapositivas y presentación del resumen de los temas</p>
+              </div>
+            </div>
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div>
+                <p class="card-label">Resumen del Tema</p>
+                <p class="card-text"><strong>Teleformación:</strong> Modalidad educativa que aprovecha internet para ofrecer formación flexible. Sus ventajas incluyen el acceso fácil a contenidos, la interacción mediante foros y chats, y el seguimiento constante del progreso. Desafíos: competencias tecnológicas y aprendizaje autónomo.</p>
+                <p class="card-text" style="margin-top:10px;"><strong>Tutorización:</strong> El tutor actúa como facilitador, motivador y orientador. Sus funciones incluyen conocer el perfil de los estudiantes, promover la integración, orientar itinerarios y dar retroalimentación constante. Una tutoría de calidad personaliza el apoyo y desarrolla autonomía.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="reflection reveal reveal-d2">
+            <p class="reflection-label">Reflexión Metacognitiva</p>
+            <p class="reflection-text">Reconozco que la teleformación no es simplemente trasladar la educación presencial al mundo digital. Es una transformación que requiere repensar completamente cómo facilitamos el aprendizaje. Lo que más me impactó fue entender que la tutoría en línea es el corazón de esta modalidad. Esta semana me enseñó que la calidad de la tutoría determina el éxito de la teleformación: sin ella, la flexibilidad se convierte en abandono.</p>
+          </div>
+
+          <div class="resource-box reveal reveal-d3">
+            <div>
+              <p class="resource-label">Documentos y Recursos</p>
+              <p style="font-size:13px;color:var(--muted);">Semana 5</p>
+            </div>
+            <div class="resource-links">
+              <a class="resource-btn" href="https://drive.google.com/file/d/1LUsvZ55d9AmSjx3U7JQeakIoW1myJJX2/view?usp=sharing" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Ver Documento
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ SEMANA 6 ═══════════════════════════ -->
+  <section id="semana-6" class="sec section-alt">
+    <div class="wrap">
+      <div class="reveal week-grid">
+        <div class="week-side">
+          <span class="f-display week-big-num">6</span>
+        </div>
+        <div>
+          <p class="section-tag">Semana 06</p>
+          <h2 class="f-display section-title" style="font-size:clamp(22px,3vw,32px);">Material Didáctico para Entornos Virtuales</h2>
+          <div class="section-rule"></div>
+
+          <div class="content-card">
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <div>
+                <p class="card-label">Temas</p>
+                <ul class="card-list">
+                  <li>Material Didáctico</li>
+                  <li>Interactividad, Microlearning y Curación de Contenido</li>
+                  <li>Design Thinking en e-learning</li>
+                </ul>
+              </div>
+            </div>
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <div>
+                <p class="card-label">Actividad</p>
+                <p class="card-text">Diseño y presentación del tema por medio de video</p>
+              </div>
+            </div>
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div>
+                <p class="card-label">Resumen de Temas</p>
+                <p class="card-text"><strong>Interactividad, Microlearning y Curación:</strong> La interactividad fomenta la participación activa; el microlearning ofrece información en segmentos breves; la curación selecciona y organiza recursos relevantes de calidad. Su combinación potencia la motivación y personalización del aprendizaje virtual.</p>
+                <p class="card-text" style="margin-top:10px;"><strong>Design Thinking en e-learning:</strong> Metodología centrada en el usuario con cinco fases: empatizar, definir, idear, prototipar y evaluar. Ayuda a comprender las necesidades de los estudiantes, generar ideas colaborativas y ajustar continuamente las soluciones educativas.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="reflection reveal reveal-d2">
+            <p class="reflection-label">Reflexión Metacognitiva</p>
+            <p class="reflection-text">Esta semana me confrontó con una verdad incómoda: la tecnología sin propósito pedagógico es solo ruido. Lo que más me impactó fue el Design Thinking: esta metodología es lo opuesto a cómo tradicionalmente pensamos en educación. En lugar de comenzar con la respuesta, comenzamos con la empatía hacia el estudiante. Reconozco que estos tres temas son tres capas de la misma responsabilidad docente: curar con intención, diseñar pensando en el usuario, y crear experiencias que motiven y transformen.</p>
+          </div>
+
+          <div class="resource-box reveal reveal-d3">
+            <div>
+              <p class="resource-label">Documentos y Recursos</p>
+              <p style="font-size:13px;color:var(--muted);">Semana 6</p>
+            </div>
+            <div class="resource-links">
+              <a class="resource-btn" href="https://drive.google.com/file/d/14eTRYIbFBl7osbo1MILupJVVlEX0OdW2/view?usp=sharing" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Documento 1
+              </a>
+              <a class="resource-btn" href="https://drive.google.com/file/d/1TjFYeQ-x20cI1d4ALCaT02Bd0Nwdykhl/view?usp=sharing" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Documento 2
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ SEMANA 7 ═══════════════════════════ -->
+  <section id="semana-7" class="sec">
+    <div class="wrap">
+      <div class="reveal week-grid">
+        <div class="week-side">
+          <span class="f-display week-big-num">7</span>
+        </div>
+        <div>
+          <p class="section-tag">Semana 07</p>
+          <h2 class="f-display section-title" style="font-size:clamp(22px,3vw,32px);">Diseño Instruccional</h2>
+          <div class="section-rule"></div>
+
+          <div class="content-card">
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <div>
+                <p class="card-label">Temas</p>
+                <ul class="card-list">
+                  <li>Formas de organización, planificación del estudio y consulta de dudas</li>
+                  <li>Diseño instruccional</li>
+                </ul>
+              </div>
+            </div>
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <div>
+                <p class="card-label">Actividad</p>
+                <p class="card-text">Diseño y presentación del tema "Formas de organización, planificación del estudio y el intercambio de información"</p>
+              </div>
+            </div>
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div>
+                <p class="card-label">Resumen de Temas</p>
+                <p class="card-text"><strong>Planificación del estudio:</strong> La organización permite estructurar actividades, optimizar recursos y anticipar dificultades. La consulta de dudas y el intercambio de información fortalecen la comunicación, promoviendo aprendizaje colaborativo enriquecido por la tecnología.</p>
+                <p class="card-text" style="margin-top:10px;"><strong>Diseño instruccional:</strong> Proceso de planificar, desarrollar e implementar experiencias educativas efectivas en cinco fases: análisis, diseño, desarrollo, implementación y evaluación. Integra pedagogía y tecnología para que los estudiantes desarrollen pensamiento crítico y capacidad de aplicar lo aprendido.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="reflection reveal reveal-d2">
+            <p class="reflection-label">Reflexión Metacognitiva</p>
+            <p class="reflection-text" id="semana7-reflection">Esta semana me enfrentó a una pregunta central: ¿cómo transformo todo lo que he aprendido en un sistema coherente? El diseño instruccional no es una tarea más, es la arquitectura que sostiene toda la educación transformadora. Lo que más me impactó fueron las cinco fases: entendí que cada una es interdependiente y que saltar pasos compromete todo el proceso. Esta semana me enseñó que la educación de calidad no es improvisación, sino un proceso riguroso, reflexivo y centrado siempre en el aprendizaje del estudiante.</p>
+          </div>
+
+          <div class="resource-box reveal reveal-d3">
+            <div>
+              <p class="resource-label">Documentos y Recursos</p>
+              <p style="font-size:13px;color:var(--muted);">Semana 7</p>
+            </div>
+            <div class="resource-links">
+              <a class="resource-btn" href="https://drive.google.com/file/d/1HU-QkPaa8PpOpArTUD37_Hu1aF8iLAoL/view?usp=sharing" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Ver Documento
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ SEMANA 8 ═══════════════════════════ -->
+  <section id="semana-8" class="sec section-alt">
+    <div class="wrap">
+      <div class="reveal week-grid">
+        <div class="week-side">
+          <span class="f-display week-big-num">8</span>
+        </div>
+        <div>
+          <p class="section-tag">Semana 08</p>
+          <h2 class="f-display section-title" style="font-size:clamp(22px,3vw,32px);">Trabajo Autónomo y Cooperativo</h2>
+          <div class="section-rule"></div>
+
+          <div class="content-card">
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <div>
+                <p class="card-label">Temas</p>
+                <p class="card-text">Herramientas que promueven el trabajo autónomo y cooperativo sincrónico y asincrónico</p>
+              </div>
+            </div>
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <div>
+                <p class="card-label">Actividad</p>
+                <p class="card-text">Diseño y presentación del tema por medio de video</p>
+              </div>
+            </div>
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div>
+                <p class="card-label">Resumen del Tema</p>
+                <p class="card-text">Las herramientas digitales permiten combinar trabajo autónomo con colaboración en equipo mediante modalidades sincrónicas (videoconferencias, debates en vivo) y asincrónicas (foros, grabaciones). Las estrategias destacadas incluyen: aprendizaje cooperativo, por discusión, estudio de casos, pensamiento crítico, integración tecnológica, aprendizaje por competencias y aprendizaje activo. Esta combinación garantiza espacios para reflexión individual y diálogo colaborativo.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="reflection reveal reveal-d2">
+            <p class="reflection-label">Reflexión Metacognitiva</p>
+            <p class="reflection-text" id="semana8-reflection">Descubrí que el trabajo autónomo y cooperativo no son modalidades opuestas sino complementarias. Lo que más me impactó fue entender que las herramientas digitales no son el fin, sino los medios que hacen posible nuevas formas de interacción. Mi responsabilidad es diseñar intenciones claras: ¿cuándo trabajar en sincronía? ¿Cuándo reflexionar en asincronía? Esta semana me enseñó que la verdadera flexibilidad educativa no es abandonar el rigor, sino aplicarlo de formas novedosas.</p>
+          </div>
+
+          <div class="resource-box reveal reveal-d3">
+            <div>
+              <p class="resource-label">Documentos y Recursos</p>
+              <p style="font-size:13px;color:var(--muted);">Semana 8</p>
+            </div>
+            <div class="resource-links">
+              <a class="resource-btn" href="https://drive.google.com/file/d/1sremUtjG4CHJ4PvatQgrWcAL9DMCqw9m/view?usp=sharing" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Documento 1
+              </a>
+              <a class="resource-btn" href="https://drive.google.com/file/d/1qs9scQO885lgi8_pDnQbRbFRmZfYW5KF/view?usp=sharing" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Documento 2
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ SEMANA 9 ═══════════════════════════ -->
+  <section id="semana-9" class="sec">
+    <div class="wrap">
+      <div class="reveal week-grid">
+        <div class="week-side">
+          <span class="f-display week-big-num">9</span>
+        </div>
+        <div>
+          <p class="section-tag">Semana 09</p>
+          <h2 class="f-display section-title" style="font-size:clamp(22px,3vw,32px);">Comunidades Virtuales y Mediación Didáctica</h2>
+          <div class="section-rule"></div>
+
+          <div class="content-card">
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <div>
+                <p class="card-label">Temas</p>
+                <ul class="card-list">
+                  <li>Comunidades virtuales y aprendizaje significativo</li>
+                  <li>Mediación didáctica en ambientes virtuales</li>
+                  <li>Funciones del docente y las tutorías como mediaciones</li>
+                </ul>
+              </div>
+            </div>
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <div>
+                <p class="card-label">Actividad</p>
+                <p class="card-text">Diseño y presentación del tema "Mediación didáctica a través de la socialización en ambientes virtuales"</p>
+              </div>
+            </div>
+            <div class="card-icon-row">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div>
+                <p class="card-label">Resumen de Temas</p>
+                <p class="card-text"><strong>Comunidades virtuales:</strong> Espacios en línea donde estudiantes y docentes interactúan y colaboran. Fomentan aprendizaje significativo mediante construcción colectiva del conocimiento y diversidad de perspectivas.</p>
+                <p class="card-text" style="margin-top:8px;"><strong>Mediación didáctica:</strong> El docente facilita comprensión de contenidos y adapta la enseñanza a necesidades individuales. Las TIC son instrumentos de mediación para experiencias educativas interactivas y personalizadas.</p>
+                <p class="card-text" style="margin-top:8px;"><strong>Funciones docentes:</strong> El docente es mediador y tutor que orienta, motiva y facilita autonomía. Las tutorías ofrecen apoyo académico-emocional personalizado y retroalimentación constante.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="reflection reveal reveal-d2">
+            <p class="reflection-label">Reflexión Metacognitiva</p>
+            <p class="reflection-text" id="semana9-reflection">Esta última semana me confronta con una pregunta profunda: ¿cuál es realmente mi propósito como educador en el mundo digital? Comprendí que una comunidad virtual no es simplemente un foro o un grupo de WhatsApp. Es un espacio vivo donde ocurre transformación. Cierro este curso con una comprensión renovada: la educación es relación. Las tecnologías son instrumentos poderosos, pero la verdadera transformación ocurre en la conexión humana. La verdadera revolución educativa no es la tecnología, es reclamar nuestro rol como agentes de transformación en las vidas de nuestros estudiantes.</p>
+          </div>
+
+          <div class="resource-box reveal reveal-d3">
+            <div>
+              <p class="resource-label">Documentos y Recursos</p>
+              <p style="font-size:13px;color:var(--muted);">Semana 9</p>
+            </div>
+            <div class="resource-links">
+              <a class="resource-btn" href="https://drive.google.com/file/d/1vXmTY3usWkLYA8geFYoXf315_TomPMR3/view?usp=sharing" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Ver Documento
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ HERRAMIENTAS ═══════════════════════════ -->
+  <section id="herramientas" class="sec section-dark">
+    <div class="wrap-wide">
+      <div class="reveal">
+        <p class="section-tag">Recursos</p>
+        <h2 class="f-display section-title">Herramientas de Clase</h2>
+        <div class="section-rule"></div>
+      </div>
+      <div class="reveal reveal-d1" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;">
+
+        <div class="tool-card">
+          <div class="tool-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12h.01"/><path d="M17 12h.01"/><path d="M7 12h.01"/></svg>
+          </div>
+          <p class="tool-name">Wayground</p>
+          <p class="tool-desc">Plataforma de gamificación para crear evaluaciones interactivas y dinámicas en el aula.</p>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <p class="tool-name">Kahoot</p>
+          <p class="tool-desc">Herramienta de aprendizaje basada en juegos para crear cuestionarios interactivos en tiempo real.</p>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.9 1.4h6.1l-4.9 3.6a2 2 0 0 0-.7 2.2l1.9 5.8-4.9-3.6a2 2 0 0 0-2.4 0L6.8 21.8l1.9-5.8a2 2 0 0 0-.7-2.2L3.1 10.2h6.1a2 2 0 0 0 1.9-1.4L12 3z"/></svg>
+          </div>
+          <p class="tool-name">Genially Quizzes</p>
+          <p class="tool-desc">Creación de contenido interactivo con quizzes, presentaciones y recursos educativos visuales.</p>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </div>
+          <p class="tool-name">Educaplay</p>
+          <p class="tool-desc">Plataforma para crear actividades educativas multimedia: crucigramas, sopas de letras y más.</p>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          </div>
+          <p class="tool-name">Wordwall</p>
+          <p class="tool-desc">Herramienta para crear recursos didácticos interactivos: juegos de preguntas y actividades personalizadas.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>Portafolio de Evidencias — Tecnología Educativa</p>
+    <p style="margin-top:8px;color:#2A2520;">Todos los derechos reservados</p>
+  </footer>
+
+</div><!-- end scroller -->
+
+<script>
+  // ── Sections for side nav & scroll spy ──
+  const sectionIds = ['portada','indice','introduccion','objetivo',
+    'semana-1','semana-2','semana-3','semana-4','semana-5',
+    'semana-6','semana-7','semana-8','semana-9','herramientas'];
+
+  const scroller = document.getElementById('scroller');
+
+  // ── Build side nav ──
+  const sidenav = document.getElementById('sidenav');
+  sectionIds.forEach(id => {
+    const btn = document.createElement('button');
+    btn.className = 'sidenav-dot';
+    btn.title = id;
+    btn.onclick = () => scroll2(id);
+    sidenav.appendChild(btn);
+  });
+
+  function scroll2(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ── Progress bar + scroll spy ──
+  scroller.addEventListener('scroll', () => {
+    const total = scroller.scrollHeight - scroller.clientHeight;
+    const pct   = (scroller.scrollTop / total) * 100;
+    document.getElementById('progress-bar').style.width = pct + '%';
+
+    // back to top
+    const btn = document.getElementById('back-top');
+    scroller.scrollTop > 400 ? btn.classList.add('show') : btn.classList.remove('show');
+
+    // active dot
+    const dots = sidenav.querySelectorAll('.sidenav-dot');
+    let activeIdx = 0;
+    sectionIds.forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= 80) activeIdx = i;
+    });
+    dots.forEach((d, i) => d.classList.toggle('active', i === activeIdx));
+  });
+
+  // ── Intersection observer for reveal ──
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
